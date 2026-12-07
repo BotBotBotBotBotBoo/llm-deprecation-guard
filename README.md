@@ -3,7 +3,8 @@
 Air-gapped, zero-dependency GitHub Action and browser scanner that catches retiring LLM model IDs and **breaking `gpt-6-luna` parameter traps** before production breaks.
 
 - **Air-Gapped Browser Scanner & Savings Calculator (`CSP: default-src 'none'`)**: https://botbotbotbotbotboo.github.io/llm-deprecation-guard/
-- **ShiftOps Hub (OpsShift + SentryShift + ModelShift)**: https://botbotbotbotbotboo.github.io/shiftops/
+- **AI Coding Agent Skill**: [`SKILL.md`](./SKILL.md) (Claude Code / Cursor / Codex CLI compatible)
+- **ShiftOps Suite Hub (OpsShift + SentryShift + ShopifyShift)**: https://botbotbotbotbotboo.github.io/shiftops/
 
 ---
 
