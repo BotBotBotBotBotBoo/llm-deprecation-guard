@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; frame-ancestors 'none';">
+  <title>ModelShift — Air-Gapped GPT-4o / GPT-4.1 (Jan 14, 2027) &amp; Claude 4.5 Migration Auditor</title>
+  <meta name="description" content="Air-gapped scanner & GitHub Action for the Jan 14, 2027 OpenAI GPT-4o/4.1 and Jan 22, 2027 Claude Opus 4.5 API shutdowns. Flags gpt-6-luna temperature, tools, and max_tokens traps offline.">
+  <link rel="canonical" href="https://botbotbotbotbotboo.github.io/llm-deprecation-guard/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ModelShift \u2014 GPT-4o / GPT-4.1 & Claude 4.5 Deprecation Scanner","applicationCategory":"DeveloperApplication","operatingSystem":"Web (Air-Gapped), Linux, macOS, Windows","url":"https://botbotbotbotbotboo.github.io/llm-deprecation-guard/","description":"Air-gapped scanner and GitHub Action for OpenAI GPT-4o/GPT-4.1 (Jan 14, 2027) and Anthropic Claude Opus 4.5 (Jan 22, 2027) API retirements plus gpt-6-luna parameter traps.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <style>
+    :root { --bg:#090d1a; --card:#11182c; --line:#233252; --txt:#e8eef8; --muted:#94a3b8; --accent:#38bdf8; --warn:#f59e0b; --danger:#f43f5e; --ok:#22c55e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); line-height:1.55; }
+    .wrap { max-width:1040px; margin:0 auto; padding:32px 20px 64px; }
+    .pill { display:inline-block; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:#2a121b; color:#fda4af; border:1px solid #881337; margin-bottom:10px; }
+    h1 { margin:0 0 10px; font-size:32px; letter-spacing:-0.02em; }
+    .sub { color:var(--muted); margin:0 0 24px; font-size:16px; max-width:780px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:22px; }
+    .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+    .stat .lbl { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
+    .stat .val { font-size:24px; font-weight:800; margin-top:4px; }
+    .danger { color:var(--danger); }
+    .warn { color:var(--warn); }
+    .ok { color:var(--ok); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:20px; }
+    h2 { margin:0 0 12px; font-size:19px; }
+    textarea { width:100%; min-height:190px; background:#070b15; color:#dbeafe; border:1px solid #2b3d63; border-radius:10px; padding:12px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; resize:vertical; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+    button, .btn { display:inline-block; background:var(--accent); color:#04111f; border:none; border-radius:9px; padding:10px 16px; font-weight:700; font-size:14px; cursor:pointer; text-decoration:none; }
+    .btn-ghost { background:#18233d; color:#cbd5e1; border:1px solid #2e4068; }
+    .btn-pro { background:#22c55e; color:#041a0d; }
+    pre { background:#060a13; border:1px solid #1e2d4b; border-radius:10px; padding:14px; overflow:auto; font-size:12.5px; color:#cbd5e1; margin:10px 0 0; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13.5px; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #1e2d4b; }
+    th { color:var(--muted); font-weight:600; }
+    .calc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+    input[type="number"], select { width:100%; padding:9px 10px; border-radius:8px; border:1px solid #2b3d63; background:#070b15; color:var(--txt); font-size:14px; margin-top:4px; }
+    .cta-box { border:1px solid #1e4d38; background:linear-gradient(180deg,#0f241b,#10192b); }
+    .foot { margin-top:28px; color:var(--muted); font-size:12.5px; border-top:1px solid #1d2a44; padding-top:14px; }
+    code { color:#7dd3fc; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="pill">AIR-GAPPED (CSP: default-src 'none') &bull; ZERO CODE UPLOAD</span>
+    <h1>ModelShift — GPT-4o / GPT-4.1 &amp; Claude 4.5 Shutdown Auditor</h1>
+    <p class="sub">Audit Python, TypeScript, .env, and n8n workflow JSONs purely inside local browser memory ahead of the <strong>January 14, 2027 OpenAI</strong> and <strong>January 22, 2027 Anthropic</strong> API removals. Flags breaking <code>gpt-6-luna</code> reasoning/sampling traps automatically.</p>
+
+    <div class="grid">
+      <div class="stat"><div class="lbl">OpenAI GPT-4o / 4.1 Cutoff</div><div class="val danger" id="days-openai">--</div></div>
+      <div class="stat"><div class="lbl">OpenAI Fine-Tune Job Cutoff</div><div class="val warn" id="days-ft">--</div></div>
+      <div class="stat"><div class="lbl">Anthropic Opus 4.5 Cutoff</div><div class="val warn" id="days-claude">--</div></div>
+      <div class="stat"><div class="lbl">Token Cost Drop (4o &rarr; Luna)</div><div class="val ok">-95.5%</div></div>
+    </div>
+
+    <div class="card">
+      <h2>1. Air-Gapped Code / .env / n8n Workflow Scanner</h2>
+      <textarea id="code-input" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="btn-scan" type="button">Scan &amp; Preview Safe Migration</button>
+        <button id="btn-sample" class="btn-ghost" type="button">Load Sample (Python + n8n + Claude)</button>
+        <button id="btn-copy" class="btn-ghost" type="button">Copy Migrated Output</button>
+      </div>
+      <div id="audit-summary" style="margin-top:14px; color:#cbd5e1;"></div>
+      <div id="audit-table-wrap"></div>
+      <pre id="patch-preview"></pre>
+    </div>
+
+    <div class="card">
+      <h2>2. Monthly API Bill Savings Calculator (Legacy &rarr; gpt-6-luna)</h2>
+      <div class="calc-grid">
+        <label>Current Legacy Model
+          <select id="calc-model">
+            <option value="gpt-4o">gpt-4o ($2.50 in / $10.00 out per 1M)</option>
+            <option value="gpt-4.1">gpt-4.1 ($2.00 in / $8.00 out per 1M)</option>
+            <option value="gpt-4o-mini">gpt-4o-mini ($0.15 in / $0.60 out per 1M)</option>
+          </select>
+        </label>
+        <label>Monthly Input Tokens (Millions)
+          <input id="calc-in" type="number" min="0" step="1" value="120">
+        </label>
+        <label>Monthly Output Tokens (Millions)
+          <input id="calc-out" type="number" min="0" step="1" value="40">
+        </label>
+      </div>
+      <div id="calc-result" style="margin-top:14px; font-size:15px;"></div>
+    </div>
+
+    <div class="card cta-box" id="pro-cli-details">
+      <h2>3. Multi-Repo Auto-Codemod CLI &amp; CI/CD Gate</h2>
+      <p style="color:#cbd5e1; margin-top:0;">Need to patch 50+ files, n8n workflow directories, and generate reviewed git diffs completely offline? The <strong>ModelShift Pro Auto-Codemod CLI</strong> (Python 3 stdlib, zero pip packages) rewrites OpenAI &amp; Anthropic IDs, disables incompatible <code>temperature</code>/<code>top_p</code>/<code>top_logprobs</code>, injects <code>reasoning_effort="none"</code>, upgrades <code>max_tokens</code> &rarr; <code>max_completion_tokens</code>, and isolates fine-tuned <code>ft:*</code> IDs.</p>
+      <div class="row">
+        <a id="cta-team-49" class="btn btn-pro" href="#pro-cli-details" target="_blank" rel="noopener">Get Team Auto-Codemod CLI ($49)</a>
+        <a id="cta-agency-249" class="btn" href="#pro-cli-details" target="_blank" rel="noopener">Get Agency Multi-Repo License ($249)</a>
+        <a id="cta-github" class="btn btn-ghost" href="https://github.com/BotBotBotBotBotBoo/llm-deprecation-guard" target="_blank" rel="noopener">Free GitHub Action Auditor</a>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div><strong>ModelShift by ShiftOps</strong> — Air-gapped DevOps &amp; AI migration tooling. Zero analytics, zero cookies, zero server uploads. Not affiliated with OpenAI, Anthropic, or Microsoft.</div>
+    </div>
+  </div>
+
+  <script>
+    window.MODELSHIFT_CONFIG = {
+      TEAM_CHECKOUT_URL: "https://buy.polar.sh/polar_cl_ECYcIVD3nzp8q803kVxFkpCqoeNr5yxdVdVJ84D79yx",
+      AGENCY_CHECKOUT_URL: "https://buy.polar.sh/polar_cl_xSFEmhqXyQFSOq7lf8a8MgwZM8lr3k8ePMdKg0dVzvL",
+      GITHUB_REPO_URL: "https://github.com/BotBotBotBotBotBoo/llm-deprecation-guard"
+    };
+
+    (function () {
+      function daysLeft(iso) {
+        const now = new Date();
+        const utcToday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+        const parts = iso.split("-").map(Number);
+        const target = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+        return Math.ceil((target - utcToday) / 86400000);
+      }
+
+      function fmtDays(d) {
+        return d < 0 ? "RETIRED" : d + " days";
+      }
+
+      document.getElementById("days-openai").textContent = fmtDays(daysLeft("2027-01-14"));
+      document.getElementById("days-ft").textContent = fmtDays(daysLeft("2027-01-06"));
+      document.getElementById("days-claude").textContent = fmtDays(daysLeft("2027-01-22"));
+
+      const btn49 = document.getElementById("cta-team-49");
+      const btn249 = document.getElementById("cta-agency-249");
+      const btnGh = document.getElementById("cta-github");
+      if (window.MODELSHIFT_CONFIG.GITHUB_REPO_URL) {
+        btnGh.href = window.MODELSHIFT_CONFIG.GITHUB_REPO_URL;
+      }
+      if (window.MODELSHIFT_CONFIG.TEAM_CHECKOUT_URL) {
+        btn49.href = window.MODELSHIFT_CONFIG.TEAM_CHECKOUT_URL;
+      } else {
+        btn49.removeAttribute("target");
+        btn49.textContent = "Team Auto-Codemod CLI ($49) — Spec";
+      }
+      if (window.MODELSHIFT_CONFIG.AGENCY_CHECKOUT_URL) {
+        btn249.href = window.MODELSHIFT_CONFIG.AGENCY_CHECKOUT_URL;
+      } else {
+        btn249.removeAttribute("target");
+        btn249.textContent = "Agency Multi-Repo Pack ($249) — Spec";
+      }
+
+      const SAMPLE = [
+        "# Example OpenAI + Anthropic + Fine-tune snippet",
+        "response = client.chat.completions.create(",
+        '    model="gpt-4o-2024-08-06",',
+        "    temperature=0.7,",
+        "    top_p=0.9,",
+        "    max_tokens=1024,",
+        "    tools=search_tools,",
+        ")",
+        'FALLBACK_MODEL = "claude-opus-4-5-20251101"',
+        'CUSTOM_FT = "ft:gpt-4o-2024-08-06:org::prod-v2"'
+      ].join("\n");
+
+      const RULES = [
+        { vendor: "OpenAI (FT)", re: /\bft:(?:gpt-4o|gpt-4\.1)[\w.:-]*/g, cutoff: "2027-01-14", target: "Manual prompt/eval cutover (FT jobs end 2027-01-06)", auto: false },
+        { vendor: "OpenAI", re: /\bgpt-4o-mini(?:-\d{4}-\d{2}-\d{2})?\b/g, cutoff: "2027-01-14", target: "gpt-6-luna", auto: true },
+        { vendor: "OpenAI", re: /\bgpt-4o(?:-(?:2024-08-06|2024-11-20))?\b/g, cutoff: "2027-01-14", target: "gpt-6-luna", auto: true },
+        { vendor: "OpenAI", re: /\bgpt-4\.1-mini(?:-\d{4}-\d{2}-\d{2})?\b/g, cutoff: "2027-01-14", target: "gpt-6-luna", auto: true },
+        { vendor: "OpenAI", re: /\bgpt-4\.1(?:-\d{4}-\d{2}-\d{2})?\b/g, cutoff: "2027-01-14", target: "gpt-6-luna", auto: true },
+        { vendor: "Anthropic", re: /\bclaude-opus-4-5(?:-20251101)?\b/g, cutoff: "2027-01-22", target: "claude-opus-5-5", auto: true },
+        { vendor: "Anthropic", re: /\bclaude-sonnet-4-5(?:-20250929)?\b/g, cutoff: "2026-11-30", target: "claude-sonnet-5-5", auto: true }
+      ];
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function runScan() {
+        const src = document.getElementById("code-input").value || "";
+        const lines = src.split(/\r?\n/);
+        const hits = [];
+        const traps = [];
+        let hasOpenAI = false;
+
+        lines.forEach(function (line, idx) {
+          const seen = [];
+          RULES.forEach(function (rule) {
+            rule.re.lastIndex = 0;
+            let m;
+            while ((m = rule.re.exec(line)) !== null) {
+              const s = m.index;
+              const e = s + m[0].length;
+              if (seen.some(function (r) { return r[0] <= s && e <= r[1]; })) continue;
+              seen.push([s, e]);
+              if (rule.vendor === "OpenAI") hasOpenAI = true;
+              hits.push({ line: idx + 1, vendor: rule.vendor, model: m[0], cutoff: rule.cutoff, target: rule.target });
+            }
+          });
+        });
+
+        const hasReasoningNone = /reasoning_effort["']?\s*[:=]\s*["']none["']/.test(src);
+        if (hasOpenAI) {
+          lines.forEach(function (line, idx) {
+            if (!hasReasoningNone && /["']?(?:temperature|top_p|top_logprobs)["']?\s*[:=]/.test(line)) {
+              traps.push("Line " + (idx + 1) + ": Sampling param (temperature/top_p/top_logprobs) breaks gpt-6-luna unless reasoning_effort='none'.");
+            }
+            if (!hasReasoningNone && /["']?(?:tools|functions|tool_choice)["']?\s*[:=]/.test(line)) {
+              traps.push("Line " + (idx + 1) + ": Tool/function calls on gpt-6-luna require reasoning_effort='none'.");
+            }
+            if (/["']?max_tokens["']?\s*[:=]/.test(line)) {
+              traps.push("Line " + (idx + 1) + ": Migrate max_tokens -> max_completion_tokens to avoid reasoning-token truncation.");
+            }
+          });
+        }
+
+        let outLines = lines.map(function (line) {
+          if (/\bft:(?:gpt-4o|gpt-4\.1)/.test(line)) return line;
+          let l = line
+            .replace(/\bgpt-4o-mini(?:-\d{4}-\d{2}-\d{2})?\b/g, "gpt-6-luna")
+            .replace(/\bgpt-4o(?:-(?:2024-08-06|2024-11-20))?\b/g, "gpt-6-luna")
+            .replace(/\bgpt-4\.1-mini(?:-\d{4}-\d{2}-\d{2})?\b/g, "gpt-6-luna")
+            .replace(/\bgpt-4\.1(?:-\d{4}-\d{2}-\d{2})?\b/g, "gpt-6-luna")
+            .replace(/\bclaude-opus-4-5(?:-20251101)?\b/g, "claude-opus-5-5")
+            .replace(/\bclaude-sonnet-4-5(?:-20250929)?\b/g, "claude-sonnet-5-5");
+          if (hasOpenAI) {
+            l = l.replace(/\bmax_tokens\b(?=\s*[:=])/g, "max_completion_tokens");
+            if (/^\s*["']?(?:temperature|top_p|top_logprobs)["']?\s*[:=]/.test(l)) {
+              const ind = l.match(/^(\s*)/)[1];
+              return ind + "# [ModelShift] Disabled for gpt-6-luna: " + l.trim();
+            }
+          }
+          return l;
+        });
+
+        document.getElementById("audit-summary").innerHTML =
+          "<strong>Detected:</strong> " + hits.length + " deprecated model reference(s) &bull; " +
+          "<strong class='warn'>" + traps.length + " breaking gpt-6-luna trap(s)</strong>" +
+          (traps.length ? "<ul>" + traps.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "");
+
+        if (hits.length) {
+          let tbl = "<table><thead><tr><th>Line</th><th>Vendor</th><th>Model</th><th>Cutoff</th><th>Target</th></tr></thead><tbody>";
+          hits.forEach(function (h) {
+            tbl += "<tr><td>" + h.line + "</td><td>" + esc(h.vendor) + "</td><td><code>" + esc(h.model) + "</code></td><td>" + esc(h.cutoff) + "</td><td><code>" + esc(h.target) + "</code></td></tr>";
+          });
+          tbl += "</tbody></table>";
+          document.getElementById("audit-table-wrap").innerHTML = tbl;
+        } else {
+          document.getElementById("audit-table-wrap").innerHTML = "";
+        }
+
+        document.getElementById("patch-preview").textContent = outLines.join("\n");
+      }
+
+      function updateCalc() {
+        const PRICES = {
+          "gpt-4o": { i: 2.50, o: 10.00 },
+          "gpt-4.1": { i: 2.00, o: 8.00 },
+          "gpt-4o-mini": { i: 0.15, o: 0.60 }
+        };
+        const m = document.getElementById("calc-model").value;
+        const mi = Math.max(0, Number(document.getElementById("calc-in").value) || 0);
+        const mo = Math.max(0, Number(document.getElementById("calc-out").value) || 0);
+        const cur = mi * PRICES[m].i + mo * PRICES[m].o;
+        const luna = mi * 0.10 + mo * 0.50;
+        const saved = cur - luna;
+        const pct = cur > 0 ? (saved / cur * 100) : 0;
+        document.getElementById("calc-result").innerHTML =
+          "Current Monthly Spend: <strong>$" + cur.toFixed(2) + "</strong> &rarr; " +
+          "<code>gpt-6-luna</code> Spend: <strong>$" + luna.toFixed(2) + "</strong> &bull; " +
+          "<span class='ok'><strong>Annualized Savings: $" + (saved * 12).toFixed(0) + "/yr (" + pct.toFixed(1) + "%)</strong></span>";
+      }
+
+      document.getElementById("btn-scan").addEventListener("click", runScan);
+      document.getElementById("btn-sample").addEventListener("click", function () {
+        document.getElementById("code-input").value = SAMPLE;
+        runScan();
+      });
+      document.getElementById("btn-copy").addEventListener("click", function () {
+        const text = document.getElementById("patch-preview").textContent || "";
+        if (navigator.clipboard && text) navigator.clipboard.writeText(text);
+      });
+      ["calc-model", "calc-in", "calc-out"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", updateCalc);
+        document.getElementById(id).addEventListener("change", updateCalc);
+      });
+
+      document.getElementById("code-input").value = SAMPLE;
+      runScan();
+      updateCalc();
+    })();
+  </script>
+</body>
+</html>

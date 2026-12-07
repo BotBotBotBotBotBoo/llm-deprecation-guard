@@ -1,0 +1,39 @@
+name: "ModelShift LLM API Deprecation Guard (GPT-4o / 4.1 / Claude 4.5)"
+description: "Air-gapped scanner for Jan 14, 2027 OpenAI GPT-4o/4.1 & Jan 22, 2027 Claude 4.5 API retirements plus breaking gpt-6-luna parameter traps."
+author: "ShiftOps"
+branding:
+  icon: "alert-triangle"
+  color: "red"
+inputs:
+  path:
+    description: "Directory containing code, .env, or n8n workflow JSON files to audit"
+    required: false
+    default: "."
+  fail-on-found:
+    description: "Fail the workflow step if retiring LLM models or gpt-6-luna traps are found"
+    required: false
+    default: "false"
+  site-url:
+    description: "Optional toolkit URL for summary links"
+    required: false
+    default: "https://botbotbotbotbotboo.github.io/llm-deprecation-guard"
+runs:
+  using: "composite"
+  steps:
+    - name: Run air-gapped LLM API EOL & gpt-6-luna trap audit
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL: ${{ inputs.fail-on-found }}
+        INPUT_SITE_URL: ${{ inputs.site-url }}
+      run: |
+        FLAG=""
+        if [ "$INPUT_FAIL" = "true" ]; then
+          FLAG="--fail-on-found"
+        fi
+        python3 -B "${{ github.action_path }}/scripts/audit_llm_eol.py" \
+          --path "$INPUT_PATH" \
+          --site-url "$INPUT_SITE_URL" \
+          --checkout-49 "https://buy.polar.sh/polar_cl_ECYcIVD3nzp8q803kVxFkpCqoeNr5yxdVdVJ84D79yx" \
+          --checkout-249 "https://buy.polar.sh/polar_cl_xSFEmhqXyQFSOq7lf8a8MgwZM8lr3k8ePMdKg0dVzvL" \
+          $FLAG

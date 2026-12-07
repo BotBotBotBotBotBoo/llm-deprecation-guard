@@ -1,0 +1,5 @@
+# ModelShift — LLM API Deprecation Guard
+- Live Air-Gapped Scanner: https://botbotbotbotbotboo.github.io/llm-deprecation-guard/
+- GitHub Action: https://github.com/BotBotBotBotBotBoo/llm-deprecation-guard
+- Targets: OpenAI gpt-4o / gpt-4.1 / ft:* (2027-01-14), Azure gpt-4o 2024-05-13 (2027-01-14), Anthropic claude-opus-4-5 (2027-01-22), claude-sonnet-4-5 (retired 2026-11-30).
+- Detects gpt-6-luna breaking traps: temperature/top_p/top_logprobs conflicts, tools without reasoning_effort='none', and max_tokens truncation.
