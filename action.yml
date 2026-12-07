@@ -1,5 +1,5 @@
 name: "ModelShift LLM API Deprecation Guard (GPT-4o / 4.1 / Claude 4.5)"
-description: "Air-gapped scanner for Jan 14, 2027 OpenAI GPT-4o/4.1 & Jan 22, 2027 Claude 4.5 API retirements plus breaking gpt-6-luna parameter traps."
+description: "Air-gapped scanner for Jan 2027 OpenAI GPT-4o/4.1 & Claude 4.5 API retirements plus gpt-6-luna parameter traps."
 author: "ShiftOps"
 branding:
   icon: "alert-triangle"
